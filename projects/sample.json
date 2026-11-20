@@ -1,0 +1,50 @@
+{
+  "format": "floor-project/1",
+  "id": "sample",
+  "name": "Sample bedroom",
+  "subtitle": "A made-up 420 × 320 cm bedroom to show what a project file can describe. Open… loads your own.",
+  "units": "cm",
+  "origin": "NW inner corner, x east, y south; cx/cy = centre; rot = degrees clockwise, 0 = back faces north",
+  "select": "bed",
+  "room": {
+    "outline": [[0, 0], [420, 0], [420, 320], [0, 320]],
+    "wall": [20, 12, 12, 20],
+    "labels": [{"at": [210, -26], "text": "hallway"}],
+    "dims": [
+      {"a": [0, 352], "b": [420, 352], "text": "420"},
+      {"a": [452, 0], "b": [452, 320], "text": "320"}
+    ]
+  },
+  "openings": [
+    {"type": "door", "label": "door", "hinge": [400, 0], "leaf": 83, "closed": 180, "open": 90},
+    {"type": "window", "label": "window", "from": [0, 90], "to": [0, 230],
+     "leaves": [{"hinge": [0, 90], "leaf": 70, "closed": 90, "open": 0}, {"hinge": [0, 230], "leaf": 70, "closed": 270, "open": 0}]}
+  ],
+  "fixed": [
+    {"name": "built-in closet", "style": "cabinet", "rect": [300, 240, 420, 320], "label": "closet"},
+    {"name": "radiator", "style": "radiator", "rect": [0, 120, 8, 200], "label": "radiator", "labelAt": [26, 160], "hitText": "on the radiator"}
+  ],
+  "items": {
+    "bed":   {"name": "Bed", "color": "#d9732a", "back": true, "detail": "bed",
+              "variants": [
+                {"id": "140", "name": "140 × 190", "w": 140, "d": 190, "price": 320},
+                {"id": "160", "name": "160 × 200", "w": 160, "d": 200, "price": 410}
+              ],
+              "start": {"cx": 210, "cy": 100, "rot": 0, "on": true, "variant": "160"}},
+    "night": {"name": "Bedside table", "short": "Bedside", "size": "45 × 35", "w": 45, "d": 35, "color": "#8a6237", "back": true,
+              "start": {"cx": 107.5, "cy": 17.5, "rot": 0, "on": true}},
+    "desk":  {"name": "Desk", "size": "120 × 60", "w": 120, "d": 60, "color": "#21806f", "back": true, "detail": "desk",
+              "start": {"cx": 100, "cy": 290, "rot": 180, "on": true}},
+    "chair": {"name": "Desk chair", "size": "Ø 55", "w": 55, "d": 55, "shape": "circle", "color": "#5b5b9e", "detail": "chair", "showLabel": false,
+              "tucksUnder": ["desk"], "start": {"cx": 100, "cy": 240, "rot": 0, "on": true}},
+    "shelf": {"name": "Bookcase", "w": 80, "d": 30, "h": 180, "sizable": true, "color": "#a67c52", "back": true, "detail": "shelf",
+              "start": {"cx": 405, "cy": 160, "rot": 90, "on": true}},
+    "sofa":  {"name": "Sofa bed", "w": 160, "d": 90, "color": "#3d6fa8", "back": true, "detail": "sofa",
+              "zone": {"from": "back", "inset": 6, "depth": 200, "label": "bed open"},
+              "start": {"cx": 330, "cy": 160, "rot": 90, "on": false}},
+    "rug":   {"name": "Rug", "w": 160, "d": 230, "kind": "soft", "color": "#2e7d4f",
+              "start": {"cx": 210, "cy": 150, "rot": 0, "on": false}},
+    "art":   {"name": "Frame above the bed", "short": "Frame", "kind": "wall", "w": 90, "d": 3, "h": 60, "sizable": true, "frontHeight": true, "color": "#7a4fa0", "detail": "frame",
+              "start": {"cx": 210, "cy": 1.5, "rot": 0, "on": true}}
+  }
+}
