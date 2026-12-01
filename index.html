@@ -719,20 +719,41 @@ svg.addEventListener("dblclick", e => { const g = e.target.closest(".fur"); if (
 
 function wallGap(poly, e){ return Math.min(...poly.map(v => dot([v[0]-e.a[0], v[1]-e.a[1]], e.n))); }
 function spans(poly, e){ const ts = poly.map(v => dot([v[0]-e.a[0], v[1]-e.a[1]], e.u)); return Math.max(...ts) > 0.5 && Math.min(...ts) < e.L - 0.5; }
+function alignToWall(id, T){
+  // Against a wall that isn't square to the plan (a slanted wall), turn the item so its side lies flat on it.
+  // Only the closest wall within T, and only when the item is already within 10° of it (a deliberate angle stays).
+  const it = state[id]; if (CAT[id].shape === "circle") return;
+  let best = null;
+  for (const e of EDGES){
+    const poly = polyOf(id); if (!spans(poly, e)) continue;
+    const gap = wallGap(poly, e); if (Math.abs(gap) >= T) continue;
+    if (!best || Math.abs(gap) < Math.abs(best.gap)) best = {e, gap};
+  }
+  if (!best) return;
+  const w = Math.atan2(best.e.u[1], best.e.u[0]) * 180 / Math.PI;
+  const dlt = ((((it.rot - w) % 90) + 135) % 90) - 45;            // item side vs wall, in [-45, 45)
+  if (Math.abs(dlt) < 0.05 || Math.abs(dlt) > 10) return;
+  it.rot = Math.round((((it.rot - dlt) % 360) + 360) % 360 * 10) / 10;
+}
 function snap(id){
   const it = state[id], T = 7;
+  alignToWall(id, T);
+  let onX = false, onY = false;                                   // pushed against a wall: other items' edges don't pull it off
   for (const e of EDGES){
     const poly = polyOf(id); if (!spans(poly, e)) continue;
     const gap = wallGap(poly, e);
-    if (Math.abs(gap) < T){ it.cx = Math.round((it.cx - e.n[0]*gap) * 10) / 10; it.cy = Math.round((it.cy - e.n[1]*gap) * 10) / 10; }
+    if (Math.abs(gap) < T){
+      it.cx = Math.round((it.cx - e.n[0]*gap) * 10) / 10; it.cy = Math.round((it.cy - e.n[1]*gap) * 10) / 10;
+      if (Math.abs(e.n[0]) > 0.5) onX = true; else onY = true;
+    }
   }
   const b = aabb(polyOf(id)), xs = [], ys = [];
   for (const f of FIXED){ if ((f.collide || "floor") === "none" && f.style !== "wall") continue; const fb = aabb(f.poly); xs.push(fb.x0, fb.x1); ys.push(fb.y0, fb.y1); }
   if (isFloor(id)) for (const o of Object.keys(state)){ if (o === id || !state[o].on || !isFloor(o)) continue; const ob = aabb(polyOf(o)); xs.push(ob.x0, ob.x1); ys.push(ob.y0, ob.y1); }
   let bx = null; for (const t of xs) for (const v of [b.x0, b.x1]) if (Math.abs(v - t) < 5 && (bx === null || Math.abs(v - t) < Math.abs(bx))) bx = t - v;
   let by = null; for (const t of ys) for (const v of [b.y0, b.y1]) if (Math.abs(v - t) < 5 && (by === null || Math.abs(v - t) < Math.abs(by))) by = t - v;
-  if (bx !== null) it.cx = Math.round((it.cx + bx) * 10) / 10;
-  if (by !== null) it.cy = Math.round((it.cy + by) * 10) / 10;
+  if (bx !== null && !onX) it.cx = Math.round((it.cx + bx) * 10) / 10;
+  if (by !== null && !onY) it.cy = Math.round((it.cy + by) * 10) / 10;
 }
 function rotate(deg){
   const it = state[selected]; if (!it.on) return;
